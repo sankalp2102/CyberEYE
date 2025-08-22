@@ -1,21 +1,18 @@
 import os
 import pdfplumber
 
-# --- Define base directory (project root) ---
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-# --- Define file paths dynamically ---
-PDF_FILE = os.path.join(BASE_DIR, "data", "A2000-21.pdf")
-TXT_FILE = os.path.join(BASE_DIR, "data", "processed", "IT_ACT2000.txt")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+PROCESSED_DIR = os.path.join(DATA_DIR, "processed")
 
 def extract_text_from_pdf(file_path: str, save_path: str = None) -> str:
     """
     Extracts text from a PDF file using pdfplumber and optionally saves it.
-    
+
     Args:
         file_path (str): Path to the PDF file.
         save_path (str, optional): Path to save extracted text as .txt file.
-    
+
     Returns:
         str: Extracted text as a single string.
     """
@@ -35,6 +32,14 @@ def extract_text_from_pdf(file_path: str, save_path: str = None) -> str:
 
 
 if __name__ == "__main__":
-    extracted_text = extract_text_from_pdf(PDF_FILE, TXT_FILE)
-    print(f"Extracted text saved at {TXT_FILE}")
-    print(extracted_text[:1000])
+    os.makedirs(PROCESSED_DIR, exist_ok=True)
+
+    for file_name in os.listdir(DATA_DIR):
+        if file_name.lower().endswith(".pdf"):
+            pdf_path = os.path.join(DATA_DIR, file_name)
+            txt_file_name = f"{os.path.splitext(file_name)[0]}.txt"
+            txt_path = os.path.join(PROCESSED_DIR, txt_file_name)
+
+            extracted_text = extract_text_from_pdf(pdf_path, txt_path)
+            print(f"✅ Extracted text from '{file_name}' → saved as '{txt_file_name}'")
+            print(extracted_text[:500])  # preview first 500 chars
