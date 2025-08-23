@@ -116,6 +116,7 @@
             max-height: 100vh;
             overflow-y: auto;
             scrollbar-color: #999 transparent;
+            scroll-behavior: smooth; /* ADDED FOR SMOOTH SCROLLING */
         }
         .chat-list .message.incoming {
             margin-top: 1.5rem;
@@ -399,14 +400,11 @@
             return div;
         };
 
-        // ===================================================================================
-        // ============================ START OF MARKDOWN PARSER =============================
-        // ===================================================================================
         const parseAdvancedMarkdown = (text) => {
             let html = text;
 
             // Handle tables
-            const tableRegex = /^\|(.+)\|\s*\n\|( *:?-+:? *\|)+s*\n((\|.+\|\s*\n?)*)/gm;
+            const tableRegex = /^\|(.+)\|\s*\n\|( *:?-+:? *\|)+\s*\n((\|.+\|\s*\n?)*)/gm;
             html = html.replace(tableRegex, (match, header, separator, body) => {
                 let tableHtml = '<table>';
                 const headerCells = header.split('|').slice(1, -1).map(h => h.trim());
@@ -432,41 +430,48 @@
                 return tableHtml;
             });
 
-            // Converts **bold** to <strong>bold</strong>
             html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            
-            // Converts #### Heading to <h4>Heading</h4> (and other levels)
             html = html.replace(/^####\s*(.*$)/gim, '<h4>$1</h4>');
             html = html.replace(/^###\s*(.*$)/gim, '<h3>$1</h3>');
             html = html.replace(/^##\s*(.*$)/gim, '<h2>$1</h2>');
             html = html.replace(/^#\s*(.*$)/gim, '<h1>$1</h1>');
-
-            // Converts numbered lists
             html = html.replace(/^\s*\d+\.\s*(.*)/gm, '<li>$1</li>');
             html = html.replace(/(<li>.*<\/li>)/gs, '<ol>$1</ol>');
-
-            // Converts bulleted lists (using * or -)
             html = html.replace(/^\s*[\*-]\s*(.*)/gm, '<li>$1</li>');
             html = html.replace(/(<li>.*<\/li>)(?!<\/ol>)/gs, '<ul>$1</ul>');
-
-            // Clean up lists that might be wrapped in the wrong parent tag
             html = html.replace(/<\/ol>\s*<ol>/g, '');
             html = html.replace(/<\/ul>\s*<ul>/g, '');
 
-            return html.trim().replace(/\n/g, '<br>');
+            return html.trim(); // Return without replacing \n with <br> for streaming
+        };
+
+        // ===================================================================================
+        // ============================ START OF STREAMING EFFECT ============================
+        // ===================================================================================
+        const showStreamingEffect = (text, textElement, incomingMessageDiv) => {
+            const lines = text.split('\n');
+            let lineIndex = 0;
+            
+            const intervalId = setInterval(() => {
+                if (lineIndex < lines.length) {
+                    const line = lines[lineIndex];
+                    // Don't parse markdown here, just append the text line
+                    textElement.innerHTML += line + '<br>';
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                    lineIndex++;
+                } else {
+                    clearInterval(intervalId);
+                    // Now that all text is present, parse the whole block for markdown
+                    textElement.innerHTML = parseAdvancedMarkdown(text).replace(/\n/g, '<br>');
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                    isResponseGenerating = false;
+                    incomingMessageDiv.querySelector(".icon").classList.remove("hide");
+                }
+            }, 150); // Adjust delay for typing speed
         };
         // ===================================================================================
-        // ============================= END OF MARKDOWN PARSER ==============================
+        // ============================= END OF STREAMING EFFECT =============================
         // ===================================================================================
-
-        const showFormattedResponse = (text, textElement, incomingMessageDiv) => {
-            const htmlContent = parseAdvancedMarkdown(text);
-            textElement.innerHTML = htmlContent;
-
-            isResponseGenerating = false;
-            incomingMessageDiv.querySelector(".icon").classList.remove("hide");
-            chatContainer.scrollTo(0, chatContainer.scrollHeight);
-        };
 
         const getApiResponse = async (userMessage, incomingMessageDiv) => {
             const textElement = incomingMessageDiv.querySelector(".text");
@@ -484,7 +489,7 @@
 
                 const data = await response.json();
                 incomingMessageDiv.classList.remove("loading");
-                showFormattedResponse(data.answer, textElement, incomingMessageDiv);
+                showStreamingEffect(data.answer, textElement, incomingMessageDiv);
 
             } catch (error) {
                 console.error("API call failed:", error);
@@ -546,12 +551,14 @@
             toggleThemeButton.innerText = isLightMode ? "dark_mode" : "light_mode";
         });
 
-        deleteChatButton.addEventListener("click", () => {
-            if (confirm("Are you sure you want to delete all chats?")) {
-                chatContainer.innerHTML = "";
-                document.body.classList.remove("hide-header");
-            }
-        });
+        if (deleteChatButton) {
+            deleteChatButton.addEventListener("click", () => {
+                if (confirm("Are you sure you want to delete all chats?")) {
+                    chatContainer.innerHTML = "";
+                    document.body.classList.remove("hide-header");
+                }
+            });
+        }
 
         suggestions.forEach(suggestion => {
             suggestion.addEventListener("click", () => {
