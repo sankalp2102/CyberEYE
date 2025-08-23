@@ -1,3 +1,18 @@
+"""
+========================================================
+  CyberEye - Test Script (Deprecated)
+
+ NOTE:
+  This script was created only for testing purposes.
+  It has NO production use and should not be relied on.
+  
+   The backend now handles embeddings, database 
+     connections, and retrieval directly.
+     
+   This file exists only as a reference or sandbox 
+     for experiments and quick testing.
+========================================================
+"""
 import os
 from langchain_postgres import PGVector
 from langchain_huggingface import HuggingFaceEmbeddings
