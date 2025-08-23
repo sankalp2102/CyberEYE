@@ -28,7 +28,7 @@ def build_pgvector_store(chunks_dir: str, connection_string: str, collection_nam
                     all_texts.append(text)
                     all_metadatas.append({"source": file_name, "chunk": i})
 
-    # ✅ Create and populate vectorstore in one step
+    # Create and populate vectorstore in one step
     vectorstore = PGVector.from_texts(
         texts=all_texts,
         embedding=embeddings,
@@ -37,7 +37,7 @@ def build_pgvector_store(chunks_dir: str, connection_string: str, collection_nam
         collection_name=collection_name,
     )
 
-    print(f"✅ Stored {len(all_texts)} chunks in Postgres collection: {collection_name}")
+    print(f"Stored {len(all_texts)} chunks in Postgres collection: {collection_name}")
 
 
 if __name__ == "__main__":

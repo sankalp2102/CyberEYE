@@ -41,5 +41,5 @@ if __name__ == "__main__":
             txt_path = os.path.join(PROCESSED_DIR, txt_file_name)
 
             extracted_text = extract_text_from_pdf(pdf_path, txt_path)
-            print(f"✅ Extracted text from '{file_name}' → saved as '{txt_file_name}'")
+            print(f"Extracted text from '{file_name}' → saved as '{txt_file_name}'")
             print(extracted_text[:500])  # preview first 500 chars

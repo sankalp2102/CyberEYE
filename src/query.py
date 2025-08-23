@@ -39,7 +39,7 @@ qa_chain = RetrievalQA.from_chain_type(
     retriever=retriever,
     return_source_documents=True
 )
-print("🤖 RAG chain is ready.")
+print("RAG chain is ready.")
 
 # --- 4. Ask a Question ---
 if __name__ == "__main__":
