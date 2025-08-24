@@ -35,7 +35,7 @@
         }
         body {
             background: var(--primary-color);
-            display: flex; /* Use flexbox for sidebar layout */
+            display: flex;
         }
         
         /* ============================ START: SIDEBAR STYLES ============================ */
@@ -56,10 +56,10 @@
         .sidebar.show {
             transform: translateX(0);
         }
-        .new-chat-btn {
+        .sidebar-button {
             width: 100%;
             padding: 0.8rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.5rem;
             border-radius: 0.5rem;
             background: var(--new-chat-color);
             color: var(--text-color);
@@ -72,7 +72,7 @@
             font-size: 1rem;
             transition: background 0.2s ease;
         }
-        .new-chat-btn:hover {
+        .sidebar-button:hover {
             background: var(--secondary-hover-color);
         }
         .sidebar .sidebar-header {
@@ -87,12 +87,10 @@
         .sidebar .history-list {
             list-style: none;
             overflow-y: auto;
-            flex-grow: 1; /* Allow list to take available space */
+            flex-grow: 1;
             scrollbar-width: none;
         }
-        .sidebar .history-list::-webkit-scrollbar {
-            display: none;
-        }
+        .sidebar .history-list::-webkit-scrollbar { display: none; }
         .sidebar .history-list .history-item {
             padding: 0.75rem;
             margin-bottom: 0.5rem;
@@ -104,10 +102,7 @@
             text-overflow: ellipsis;
             transition: background 0.2s ease;
         }
-        .sidebar .history-list .history-item:hover {
-            background: var(--secondary-hover-color);
-        }
-        /* Sidebar Footer for Theme Toggle */
+        .sidebar .history-list .history-item:hover { background: var(--secondary-hover-color); }
         .sidebar-footer {
             padding-top: 1rem;
             border-top: 1px solid var(--secondary-hover-color);
@@ -125,10 +120,61 @@
             border: none;
             width: 100%;
         }
-        #theme-toggle-button:hover {
-            background: var(--new-chat-color);
-        }
+        #theme-toggle-button:hover { background: var(--new-chat-color); }
         /* ============================= END: SIDEBAR STYLES ============================= */
+
+        /* START: Audit Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0s 0.3s;
+        }
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            background: var(--primary-color);
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--secondary-color);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+        .modal-content h2 { color: var(--text-color); margin-bottom: 1.5rem; }
+        .modal-content .form-group { margin-bottom: 1rem; }
+        .modal-content label { display: block; color: var(--subheading-color); margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .modal-content input[type="file"], .modal-content textarea {
+            width: 100%;
+            background: var(--secondary-color);
+            border: 1px solid var(--secondary-hover-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: var(--text-color);
+            font-family: "Poppins", sans-serif;
+        }
+        .modal-content textarea { resize: vertical; min-height: 100px; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; }
+        .modal-buttons button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 1rem; }
+        .modal-buttons .cancel-btn { background: var(--secondary-color); color: var(--text-color); }
+        .modal-buttons .submit-btn { background: #4285f4; color: white; }
+        /* END: Audit Modal Styles */
 
         .main-content {
             width: 100%;
@@ -156,352 +202,97 @@
             align-items: center;
             justify-content: center;
         }
-        #hamburger-button:hover {
-            background-color: var(--secondary-color);
-        }
-        .header, .chat-list .message {
-            margin: 0 auto;
-            max-width: 980px;
-            width: 100%;
-        }
-        .typing-form {
-            margin: 0 auto;
-            max-width: 800px;
-            width: 100%;
-        }
-        .header {
-            margin-top: 5vh;
-            padding: 1rem;
-            overflow-x: hidden;
-        }
-        body.hide-header .header {
-            display: none;
-        }
-        body.hide-header .top-bar {
-            display: flex;
-        }
-        .header :where(.title, .subtitle) {
-            color: var(--text-color);
-            font-weight: 500;
-            line-height: 4rem;
-        }
-        .header .title {
-            font-family: "Montserrat", sans-serif;
-            font-weight: 900;
-            width: fit-content;
-            font-size: 3rem;
-            background-clip: text;
-            background: linear-gradient(to right, #4285f4, #d96570);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-style: italic;
-        }
-        .header .subtitle {
-            font-size: 2.6rem;
-            color: var(--subheading-color);
-        }
-        .suggestion-list {
-            width: 100%;
-            list-style: none;
-            display: flex;
-            gap: 1.25rem;
-            margin-top: 9.5vh;
-            overflow: hidden;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scrollbar-width: none;
-        }
-        .suggestion-list .suggestion {
-            cursor: pointer;
-            padding: 1.25rem;
-            width: 222px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            border-radius: 0.75rem;
-            justify-content: space-between;
-            background: var(--secondary-color);
-            transition: 0.2s ease;
-        }
-        .suggestion-list .suggestion:hover {
-            background: var(--secondary-hover-color);
-        }
-        .suggestion-list .suggestion :where(.text, .icon) {
-            font-weight: 400;
-            color: var(--text-color);
-        }
-        .suggestion-list .suggestion .icon {
-            width: 42px;
-            height: 42px;
-            display: flex;
-            font-size: 1.3rem;
-            margin-top: 2.5rem;
-            align-self: flex-end;
-            align-items: center;
-            border-radius: 50%;
-            justify-content: center;
-            color: var(--text-color);
-            background: var(--primary-color);
-        }
-        .chat-list {
-            padding: 2rem 1rem 12rem;
-            overflow-y: auto;
-            flex-grow: 1;
-            scrollbar-color: #999 transparent;
-            scroll-behavior: smooth;
-        }
-        .chat-list .message.incoming {
-            margin-top: 1.5rem;
-        }
-        .chat-list .message .message-content {
-            display: flex;
-            gap: 1.5rem;
-            width: 100%;
-            align-items: flex-start;
-        }
-        .chat-list .message .text {
-            color: var(--text-color);
-            white-space: pre-wrap;
-            width: 100%;
-        }
-        .chat-list .message .text h1, .chat-list .message .text h2, .chat-list .message .text h3, .chat-list .message .text h4 {
-            font-weight: 600;
-            margin-top: 0.75em;
-            margin-bottom: 0.5em;
-        }
-        .chat-list .message .text ol, .chat-list .message .text ul {
-            padding-left: 1.5rem;
-            margin-top: 0.5rem;
-        }
-        .chat-list .message .text li {
-            margin-bottom: 0.25rem;
-        }
-        .chat-list .message .text table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1em;
-            border: 1px solid var(--secondary-hover-color);
-        }
-        .chat-list .message .text th,
-        .chat-list .message .text td {
-            border: 1px solid var(--secondary-hover-color);
-            padding: 0.5rem 0.75rem;
-            text-align: left;
-        }
-        .chat-list .message .text th {
-            background-color: var(--secondary-color);
-            font-weight: 600;
-        }
-        .chat-list .message.error .text {
-            color: #e55865;
-        }
-        .chat-list .message.loading .text {
-            display: none;
-        }
-        .chat-list .message .avatar {
-            width: 40px;
-            height: 40px;
-            object-fit: cover;
-            border-radius: 50%;
-            align-self: flex-start;
-        }
-        @keyframes rotate {
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-        .chat-list .message .icon {
-            color: var(--text-color);
-            cursor: pointer;
-            height: 35px;
-            width: 35px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: none;
-            font-size: 1.25rem;
-            margin-left: 3.5rem;
-            visibility: hidden;
-        }
-        .chat-list .message .icon.hide {
-            visibility: hidden;
-        }
-        .chat-list .message:not(.loading, .error):hover .icon:not(.hide){
-            visibility: visible;
-        }
-        .chat-list .message .icon:hover {
-            background: var(--secondary-hover-color);
-        }
-        .chat-list .message .loading-indicator {
-            display: none;
-            gap: 0.8rem;
-            width: 100%;
-            flex-direction: column;
-        }
-        .chat-list .message.loading .loading-indicator {
-            display: flex;
-        }
-        .chat-list .message .loading-indicator .loading-bar {
-            height: 11px;
-            width: 100%;
-            border-radius: 0.135rem;
-            background-position: -800px 0;
-            background: linear-gradient(to right, #4285f4, var(--primary-color), #4285f4);
-            animation: loading 3s linear infinite;
-        }
-        .chat-list .message .loading-indicator .loading-bar:last-child {
-            width: 70%;
-        }
-        @keyframes loading {
-            0% {
-                background-position: -800px 0;
-            }
-            100% {
-                background-position: 800px 0;
-            }
-        }
-        .typing-area {
-            position: fixed;
-            width: 100%;
-            left: 0;
-            bottom: 0;
-            padding: 1rem;
-            background: var(--primary-color);
-            transition: margin-left 0.3s ease-in-out;
-        }
-        .typing-area :where(.typing-form, .action-buttons) {
-            display: flex;
-            gap: 0.75rem;
-        }
-        .typing-form .input-wrapper {
-            width: 100%;
-            height: 56px;
-            display: flex;
-            position: relative;
-        }
-        .typing-form .typing-input {
-            height: 100%;
-            width: 100%;
-            border: none;
-            outline: none;
-            resize: none;
-            font-size: 1rem;
-            color: var(--text-color);
-            padding: 1.1rem 4rem 1.1rem 1.5rem;
-            border-radius: 100px;
-            background: var(--secondary-color);
-        }
-        .typing-form .typing-input:focus {
-            background: var(--secondary-hover-color);
-        }
-        .typing-form .typing-input::placeholder {
-            color: var(--placeholder-color);
-        }
-        .typing-area .icon {
-            width: 56px;
-            height: 56px;
-            flex-shrink: 0;
-            cursor: pointer;
-            border-radius: 50%;
-            display: flex;
-            font-size: 1.4rem;
-            color: var(--text-color);
-            align-items: center;
-            justify-content: center;
-            background: var(--secondary-color);
-            transition: 0.2s ease;
-        }
-        .typing-area .icon:hover {
-            background: var(--secondary-hover-color);
-        }
-        .typing-form #send-message-button {
-            position: absolute;
-            right: 0;
-            outline: none;
-            border: none;
-            transform: scale(0);
-            background: transparent;
-            transition: transform 0.2s ease;
-        }
-        .typing-form .typing-input:valid ~ #send-message-button {
-            transform: scale(1);
-        }
-        .typing-area .disclaimer-text {
-            text-align: center;
-            font-size: 0.85rem;
-            margin-top: 1rem;
-            color: var(--placeholder-color);
-        }
+        #hamburger-button:hover { background-color: var(--secondary-color); }
+        .header, .chat-list .message { margin: 0 auto; max-width: 980px; width: 100%; }
+        .typing-form { margin: 0 auto; max-width: 800px; width: 100%; }
+        .header { margin-top: 5vh; padding: 1rem; overflow-x: hidden; }
+        body.hide-header .header { display: none; }
+        body.hide-header .top-bar { display: flex; }
+        .header :where(.title, .subtitle) { color: var(--text-color); font-weight: 500; line-height: 4rem; }
+        .header .title { font-family: "Montserrat", sans-serif; font-weight: 900; width: fit-content; font-size: 3rem; background-clip: text; background: linear-gradient(to right, #4285f4, #d96570); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-style: italic; }
+        .header .subtitle { font-size: 2.6rem; color: var(--subheading-color); }
+        .suggestion-list { width: 100%; list-style: none; display: flex; gap: 1.25rem; margin-top: 9.5vh; overflow: hidden; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+        .suggestion-list .suggestion { cursor: pointer; padding: 1.25rem; width: 222px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; border-radius: 0.75rem; justify-content: space-between; background: var(--secondary-color); transition: 0.2s ease; }
+        .suggestion-list .suggestion:hover { background: var(--secondary-hover-color); }
+        .suggestion-list .suggestion :where(.text, .icon) { font-weight: 400; color: var(--text-color); }
+        .suggestion-list .suggestion .icon { width: 42px; height: 42px; display: flex; font-size: 1.3rem; margin-top: 2.5rem; align-self: flex-end; align-items: center; border-radius: 50%; justify-content: center; color: var(--text-color); background: var(--primary-color); }
+        .chat-list { padding: 2rem 1rem 12rem; overflow-y: auto; flex-grow: 1; scrollbar-color: #999 transparent; scroll-behavior: smooth; }
+        .chat-list .message.incoming { margin-top: 1.5rem; }
+        .chat-list .message .message-content { display: flex; gap: 1.5rem; width: 100%; align-items: flex-start; }
+        .chat-list .message .text { color: var(--text-color); white-space: pre-wrap; width: 100%; }
+        .chat-list .message .text h1, .chat-list .message .text h2, .chat-list .message .text h3, .chat-list .message .text h4 { font-weight: 600; margin-top: 0.75em; margin-bottom: 0.5em; }
+        .chat-list .message .text ol, .chat-list .message .text ul { padding-left: 1.5rem; margin-top: 0.5rem; }
+        .chat-list .message .text li { margin-bottom: 0.25rem; }
+        .chat-list .message .text table { width: 100%; border-collapse: collapse; margin-top: 1em; border: 1px solid var(--secondary-hover-color); }
+        .chat-list .message .text th, .chat-list .message .text td { border: 1px solid var(--secondary-hover-color); padding: 0.5rem 0.75rem; text-align: left; }
+        .chat-list .message .text th { background-color: var(--secondary-color); font-weight: 600; }
+        .chat-list .message.error .text { color: #e55865; }
+        .chat-list .message.loading .text { display: none; }
+        .chat-list .message .avatar { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; align-self: flex-start; }
+        .chat-list .message .icon { color: var(--text-color); cursor: pointer; height: 35px; width: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: none; font-size: 1.25rem; margin-left: 3.5rem; visibility: hidden; }
+        .chat-list .message .icon.hide { visibility: hidden; }
+        .chat-list .message:not(.loading, .error):hover .icon:not(.hide){ visibility: visible; }
+        .chat-list .message .icon:hover { background: var(--secondary-hover-color); }
+        .chat-list .message .loading-indicator { display: none; gap: 0.8rem; width: 100%; flex-direction: column; }
+        .chat-list .message.loading .loading-indicator { display: flex; }
+        .chat-list .message .loading-indicator .loading-bar { height: 11px; width: 100%; border-radius: 0.135rem; background-position: -800px 0; background: linear-gradient(to right, #4285f4, var(--primary-color), #4285f4); animation: loading 3s linear infinite; }
+        .chat-list .message .loading-indicator .loading-bar:last-child { width: 70%; }
+        @keyframes loading { 0% { background-position: -800px 0; } 100% { background-position: 800px 0; } }
+        .typing-area { position: fixed; width: 100%; left: 0; bottom: 0; padding: 1rem; background: var(--primary-color); transition: margin-left 0.3s ease-in-out; }
+        .typing-area :where(.typing-form, .action-buttons) { display: flex; gap: 0.75rem; }
+        .typing-form .input-wrapper { width: 100%; height: 56px; display: flex; position: relative; }
+        .typing-form .typing-input { height: 100%; width: 100%; border: none; outline: none; resize: none; font-size: 1rem; color: var(--text-color); padding: 1.1rem 4rem 1.1rem 1.5rem; border-radius: 100px; background: var(--secondary-color); }
+        .typing-form .typing-input:focus { background: var(--secondary-hover-color); }
+        .typing-form .typing-input::placeholder { color: var(--placeholder-color); }
+        .typing-area .icon { width: 56px; height: 56px; flex-shrink: 0; cursor: pointer; border-radius: 50%; display: flex; font-size: 1.4rem; color: var(--text-color); align-items: center; justify-content: center; background: var(--secondary-color); }
+        .typing-area .icon:hover { background: var(--secondary-hover-color); }
+        .typing-form #send-message-button { position: absolute; right: 0; outline: none; border: none; transform: scale(0); background: transparent; transition: transform 0.2s ease; }
+        .typing-form .typing-input:valid ~ #send-message-button { transform: scale(1); }
+        .typing-area .disclaimer-text { text-align: center; font-size: 0.85rem; margin-top: 1rem; color: var(--placeholder-color); }
         
-        /* Responsive media query code */
         @media (max-width: 768px) {
-            .sidebar {
-                position: fixed;
-                z-index: 1050;
-                background: var(--primary-color);
-            }
-            .main-content.sidebar-open {
-                margin-left: 0;
-            }
-            .typing-area.sidebar-open {
-                margin-left: 0;
-            }
-            .header :is(.title, .subtitle) {
-                font-size: 2rem;
-                line-height: 2.6rem;
-            }
-            .header .subtitle {
-                font-size: 1.7rem;
-            }
-            .typing-area :where(.typing-form, .action-buttons) {
-                gap: 0.4rem;
-            }
-            .typing-form .input-wrapper {
-                height: 50px;
-            }
-            .typing-form .typing-input {
-                padding: 1.1rem 3.5rem 1.1rem 1.2rem;
-            }
-            .typing-area .icon {
-                height: 50px;
-                width: 50px;
-            }
-            .typing-area .disclaimer-text {
-                font-size: 0.75rem;
-                margin-top: 0.5rem;
-            }
+            .sidebar { position: fixed; z-index: 1050; background: var(--primary-color); }
+            .main-content.sidebar-open { margin-left: 0; }
+            .typing-area.sidebar-open { margin-left: 0; }
+            .header :is(.title, .subtitle) { font-size: 2rem; line-height: 2.6rem; }
+            .header .subtitle { font-size: 1.7rem; }
+            .typing-area :where(.typing-form, .action-buttons) { gap: 0.4rem; }
+            .typing-form .input-wrapper { height: 50px; }
+            .typing-form .typing-input { padding: 1.1rem 3.5rem 1.1rem 1.2rem; }
+            .typing-area .icon { height: 50px; width: 50px; }
+            .typing-area .disclaimer-text { font-size: 0.75rem; margin-top: 0.5rem; }
         }
         @media (min-width: 769px) {
-            .main-content.sidebar-open {
-                margin-left: 260px;
-            }
-            .typing-area.sidebar-open {
-                 margin-left: 260px;
-            }
+            .main-content.sidebar-open { margin-left: 260px; }
+            .typing-area.sidebar-open { margin-left: 260px; }
         }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
 </head>
 <body>
     <aside class="sidebar">
-        <button class="new-chat-btn">
+    <div>
+        <button class="sidebar-button new-chat-btn">
             <span class="material-symbols-rounded">add</span>
             New Chat
         </button>
-        <div class="sidebar-header">
-            <h2>Chat History</h2>
+        <button id="audit-button" class="sidebar-button">
+            <span class="material-symbols-rounded">policy</span>
+            Audit Document
+        </button>
+    </div>
+    <div class="sidebar-header">
+        <h2>Chat History</h2>
+    </div>
+    <ul class="history-list">
+        </ul>
+    <div class="sidebar-footer">
+        <div id="theme-toggle-button">
+             <span class="material-symbols-rounded icon">light_mode</span>
+             <span class="text">Light Mode</span>
         </div>
-        <ul class="history-list">
-            </ul>
-        <div class="sidebar-footer">
-            <div id="theme-toggle-button">
-                 <span class="material-symbols-rounded icon">light_mode</span>
-                 <span class="text">Light Mode</span>
-            </div>
-        </div>
-    </aside>
+    </div>
+</aside>
     <div class="main-content">
         <div class="top-bar">
             <span id="hamburger-button" class="material-symbols-rounded">menu</span>
@@ -513,22 +304,10 @@
         <header class="header">
             <p class="subtitle">How can I help you today?</p>
             <ul class="suggestion-list">
-                <li class="suggestion">
-                    <h4 class="text">What is the penalty for cyber terrorism?</h4>
-                    <span class="icon material-symbols-rounded">gavel</span>
-                </li>
-                <li class="suggestion">
-                    <h4 class="text">Explain data breach under the IT Act.</h4>
-                    <span class="icon material-symbols-rounded">database</span>
-                </li>
-                <li class="suggestion">
-                    <h4 class="text">What are the duties of a subscriber?</h4>
-                    <span class="icon material-symbols-rounded">rule</span>
-                </li>
-                <li class="suggestion">
-                    <h4 class="text">Summarize Section 66A.</h4>
-                    <span class="icon material-symbols-rounded">summarize</span>
-                </li>
+                <li class="suggestion"><h4 class="text">What is the penalty for cyber terrorism?</h4><span class="icon material-symbols-rounded">gavel</span></li>
+                <li class="suggestion"><h4 class="text">Explain data breach under the IT Act.</h4><span class="icon material-symbols-rounded">database</span></li>
+                <li class="suggestion"><h4 class="text">What are the duties of a subscriber?</h4><span class="icon material-symbols-rounded">rule</span></li>
+                <li class="suggestion"><h4 class="text">Summarize Section 66A.</h4><span class="icon material-symbols-rounded">summarize</span></li>
             </ul>
         </header>
         <div class="chat-list"></div>
@@ -538,12 +317,28 @@
                     <input type="text" placeholder="Enter a prompt here" class="typing-input" required />
                     <button id="send-message-button" class="icon material-symbols-rounded">send</button>
                 </div>
-                <div class="action-buttons">
-                    </div>
             </form>
-            <p class="disclaimer-text">
-                CyberEYE is always improving, but it can make mistakes — please verify important info.
-            </p>
+            <p class="disclaimer-text">CyberEYE is always improving, but it can make mistakes — please verify important info.</p>
+        </div>
+    </div>
+
+    <div id="audit-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Audit Document Compliance</h2>
+            <form id="audit-form">
+                <div class="form-group">
+                    <label for="pdf-file">Upload Policy Document (PDF)</label>
+                    <input type="file" id="pdf-file" name="pdf_file" accept=".pdf" required>
+                </div>
+                <div class="form-group">
+                    <label for="audit-question">Compliance Question</label>
+                    <textarea id="audit-question" name="question" placeholder="e.g., Is this policy compliant with GDPR data access rights?" required></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="submit-btn">Run Audit</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -561,8 +356,15 @@
         const mainContent = document.querySelector(".main-content");
         const typingArea = document.querySelector(".typing-area");
 
+        // Audit Modal Selectors
+        const auditButton = document.querySelector("#audit-button");
+        const auditModal = document.querySelector("#audit-modal");
+        const auditForm = document.querySelector("#audit-form");
+        const cancelAuditButton = auditModal.querySelector(".cancel-btn");
+
         const API_URL = "http://127.0.0.1:8000/api/chat/";
         const HISTORY_API_URL = "http://127.0.0.1:8000/api/history/";
+        const AUDIT_API_URL = "http://127.0.0.1:8000/api/audit/";
         const BOT_AVATAR_URL = "https://i.ibb.co/PZqNpN2W/logo.png";
         
         let isResponseGenerating = false;
@@ -634,7 +436,9 @@
                     textElement.innerHTML = parseAdvancedMarkdown(text).replace(/\n/g, '<br>');
                     chatContainer.scrollTop = chatContainer.scrollHeight;
                     isResponseGenerating = false;
-                    incomingMessageDiv.querySelector(".icon").classList.remove("hide");
+                    if(incomingMessageDiv.querySelector(".icon")) {
+                        incomingMessageDiv.querySelector(".icon").classList.remove("hide");
+                    }
                 }
             }, 150);
         };
@@ -663,7 +467,7 @@
             }
         };
 
-        const showLoadingAnimation = (userMessage) => {
+        const showLoadingAnimation = (userMessage, isAudit = false) => {
             const html = `<div class="message-content">
                             <img class="avatar" src="${BOT_AVATAR_URL}" alt="Bot avatar">
                             <div class="text"></div>
@@ -673,11 +477,14 @@
                                 <div class="loading-bar"></div>
                             </div>
                         </div>
-                        <span onClick="copyMessage(this)" class="icon material-symbols-rounded">content_copy</span>`;
+                        ${!isAudit ? `<span onClick="copyMessage(this)" class="icon material-symbols-rounded">content_copy</span>` : ''}`;
             const incomingMessageDiv = createMessageElement(html, "incoming", "loading");
             chatContainer.appendChild(incomingMessageDiv);
             chatContainer.scrollTo(0, chatContainer.scrollHeight);
-            getApiResponse(userMessage, incomingMessageDiv);
+            if (!isAudit) {
+                getApiResponse(userMessage, incomingMessageDiv);
+            }
+            return incomingMessageDiv;
         };
 
         const copyMessage = (copyButton) => {
@@ -703,13 +510,10 @@
             showLoadingAnimation(userMessage);
         };
 
-        // ============================ START: NEW AND MODIFIED FUNCTIONS ============================
-
         const displayHistoryChat = (historyItem) => {
-            chatContainer.innerHTML = ""; // Clear the chat window
-            document.body.classList.add("hide-header"); // Hide the initial welcome screen
+            chatContainer.innerHTML = ""; 
+            document.body.classList.add("hide-header"); 
 
-            // Create and display the user's question from history
             const userAvatar = "https://cdn-icons-png.flaticon.com/512/5951/5951752.png";
             const outgoingHtml = `<div class="message-content">
                                     <img class="avatar" src="${userAvatar}" alt="User avatar">
@@ -718,7 +522,6 @@
             const outgoingMessageDiv = createMessageElement(outgoingHtml, "outgoing");
             chatContainer.appendChild(outgoingMessageDiv);
 
-            // Create and display the bot's answer from history
             const parsedAnswer = parseAdvancedMarkdown(historyItem.answer);
             const incomingHtml = `<div class="message-content">
                                     <img class="avatar" src="${BOT_AVATAR_URL}" alt="Bot avatar">
@@ -728,7 +531,7 @@
             const incomingMessageDiv = createMessageElement(incomingHtml, "incoming");
             chatContainer.appendChild(incomingMessageDiv);
 
-            chatContainer.scrollTop = chatContainer.scrollHeight; // Scroll to the bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight; 
         };
 
         const fetchChatHistory = async () => {
@@ -746,7 +549,6 @@
                             li.classList.add("history-item");
                             li.textContent = questionText;
                             li.addEventListener("click", () => {
-                                // **MODIFIED**: Call the new display function instead of starting a new chat
                                 displayHistoryChat(item);
                                 sidebar.classList.remove("show");
                                 mainContent.classList.remove("sidebar-open");
@@ -763,8 +565,6 @@
                 historyList.innerHTML = `<li class="history-item" style="color: #e55865;">Failed to load history.</li>`;
             }
         };
-
-        // ============================ END: NEW AND MODIFIED FUNCTIONS ============================
 
         toggleThemeButton.addEventListener("click", () => {
             const isLightMode = document.body.classList.toggle("light_mode");
@@ -804,8 +604,73 @@
             mainContent.classList.remove("sidebar-open");
             typingArea.classList.remove("sidebar-open");
         });
+        
+        // Audit Modal Listeners
+        auditButton.addEventListener("click", () => {
+            auditModal.classList.add("visible");
+        });
+
+        cancelAuditButton.addEventListener("click", () => {
+            auditModal.classList.remove("visible");
+            auditForm.reset();
+        });
+
+        auditModal.addEventListener("click", (e) => {
+            if (e.target === auditModal) {
+                auditModal.classList.remove("visible");
+                auditForm.reset();
+            }
+        });
+
+        auditForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formData = new FormData(auditForm);
+    const userQuestion = formData.get('question');
+    
+    auditModal.classList.remove("visible");
+    chatContainer.innerHTML = "";
+    document.body.classList.add("hide-header");
+    
+    const userAvatar = "https://cdn-icons-png.flaticon.com/512/5951/5951752.png";
+    const outgoingHtml = `<div class="message-content">
+                            <img class="avatar" src="${userAvatar}" alt="User avatar">
+                            <p class="text">Auditing document with question: "${userQuestion}"</p>
+                          </div>`;
+    const outgoingMessageDiv = createMessageElement(outgoingHtml, "outgoing");
+    chatContainer.appendChild(outgoingMessageDiv);
+
+    const incomingMessageDiv = showLoadingAnimation(userQuestion, true);
+    const textElement = incomingMessageDiv.querySelector(".text");
+    
+    try {
+        const response = await fetch(AUDIT_API_URL, {
+            method: 'POST',
+            body: formData
+        });
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || `Server error: ${response.status}`);
+        }
+        const data = await response.json();
+
+        // THE FIX IS HERE: Changed 'data.answer' to match your API response
+        const auditResultText = data.analysis; 
+
+        incomingMessageDiv.classList.remove("loading");
+        showStreamingEffect(auditResultText, textElement, incomingMessageDiv);
+
+    } catch(error) {
+        console.error("Audit API call failed:", error);
+        incomingMessageDiv.classList.remove("loading");
+        incomingMessageDiv.classList.add("error");
+        textElement.innerText = `Audit Failed: ${error.message}`;
+    } finally {
+        auditForm.reset();
+    }
+});
 
         loadThemeFromLocalstorage();
+        fetchChatHistory(); // Load history on initial page load
     </script>
 </body>
 </html>
