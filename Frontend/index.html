@@ -21,6 +21,7 @@
             --primary-color: #242424;
             --secondary-color: #383838;
             --secondary-hover-color: #444;
+            --new-chat-color: #313131;
         }
         .light_mode {
             /* Light mode colors */
@@ -30,22 +31,154 @@
             --primary-color: #FFF;
             --secondary-color: #E9EEF6;
             --secondary-hover-color: #DBE1EA;
+            --new-chat-color: #DEE4EE;
         }
         body {
             background: var(--primary-color);
+            display: flex; /* Use flexbox for sidebar layout */
         }
-        .header, .chat-list .message, .typing-form {
+        
+        /* ============================ START: SIDEBAR STYLES ============================ */
+        .sidebar {
+            width: 260px;
+            background: var(--secondary-color);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+        }
+        .sidebar.show {
+            transform: translateX(0);
+        }
+        .new-chat-btn {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.5rem;
+            background: var(--new-chat-color);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: background 0.2s ease;
+        }
+        .new-chat-btn:hover {
+            background: var(--secondary-hover-color);
+        }
+        .sidebar .sidebar-header {
+            color: var(--text-color);
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--secondary-hover-color);
+            margin-bottom: 1rem;
+        }
+        .sidebar .sidebar-header h2 {
+            font-size: 1.2rem;
+        }
+        .sidebar .history-list {
+            list-style: none;
+            overflow-y: auto;
+            flex-grow: 1; /* Allow list to take available space */
+            scrollbar-width: none;
+        }
+        .sidebar .history-list::-webkit-scrollbar {
+            display: none;
+        }
+        .sidebar .history-list .history-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.2s ease;
+        }
+        .sidebar .history-list .history-item:hover {
+            background: var(--secondary-hover-color);
+        }
+        /* Sidebar Footer for Theme Toggle */
+        .sidebar-footer {
+            padding-top: 1rem;
+            border-top: 1px solid var(--secondary-hover-color);
+        }
+        #theme-toggle-button {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            color: var(--text-color);
+            font-size: 1rem;
+            background: none;
+            border: none;
+            width: 100%;
+        }
+        #theme-toggle-button:hover {
+            background: var(--new-chat-color);
+        }
+        /* ============================= END: SIDEBAR STYLES ============================= */
+
+        .main-content {
+            width: 100%;
+            transition: margin-left 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            background: var(--primary-color);
+        }
+        #hamburger-button {
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 1.8rem;
+            padding: 0.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #hamburger-button:hover {
+            background-color: var(--secondary-color);
+        }
+        .header, .chat-list .message {
             margin: 0 auto;
             max-width: 980px;
+            width: 100%;
+        }
+        .typing-form {
+            margin: 0 auto;
+            max-width: 800px;
+            width: 100%;
         }
         .header {
-            margin-top: 8vh;
+            margin-top: 5vh;
             padding: 1rem;
             overflow-x: hidden;
         }
         body.hide-header .header {
-            margin: 0;
             display: none;
+        }
+        body.hide-header .top-bar {
+            display: flex;
         }
         .header :where(.title, .subtitle) {
             color: var(--text-color);
@@ -113,10 +246,10 @@
         }
         .chat-list {
             padding: 2rem 1rem 12rem;
-            max-height: 100vh;
             overflow-y: auto;
+            flex-grow: 1;
             scrollbar-color: #999 transparent;
-            scroll-behavior: smooth; /* ADDED FOR SMOOTH SCROLLING */
+            scroll-behavior: smooth;
         }
         .chat-list .message.incoming {
             margin-top: 1.5rem;
@@ -125,7 +258,7 @@
             display: flex;
             gap: 1.5rem;
             width: 100%;
-            align-items: flex-start; /* Align items to the top */
+            align-items: flex-start;
         }
         .chat-list .message .text {
             color: var(--text-color);
@@ -144,7 +277,6 @@
         .chat-list .message .text li {
             margin-bottom: 0.25rem;
         }
-        /* START: Table Styles */
         .chat-list .message .text table {
             width: 100%;
             border-collapse: collapse;
@@ -161,7 +293,6 @@
             background-color: var(--secondary-color);
             font-weight: 600;
         }
-        /* END: Table Styles */
         .chat-list .message.error .text {
             color: #e55865;
         }
@@ -238,6 +369,7 @@
             bottom: 0;
             padding: 1rem;
             background: var(--primary-color);
+            transition: margin-left 0.3s ease-in-out;
         }
         .typing-area :where(.typing-form, .action-buttons) {
             display: flex;
@@ -302,8 +434,20 @@
             margin-top: 1rem;
             color: var(--placeholder-color);
         }
-        /* Responsive media query code for small screen */
+        
+        /* Responsive media query code */
         @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                z-index: 1050;
+                background: var(--primary-color);
+            }
+            .main-content.sidebar-open {
+                margin-left: 0;
+            }
+            .typing-area.sidebar-open {
+                margin-left: 0;
+            }
             .header :is(.title, .subtitle) {
                 font-size: 2rem;
                 line-height: 2.6rem;
@@ -329,50 +473,78 @@
                 margin-top: 0.5rem;
             }
         }
+        @media (min-width: 769px) {
+            .main-content.sidebar-open {
+                margin-left: 260px;
+            }
+            .typing-area.sidebar-open {
+                 margin-left: 260px;
+            }
+        }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
 </head>
 <body>
-    <header class="header">
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-            <img src="https://i.ibb.co/PZqNpN2W/logo.png" alt="Company Logo" style="border-radius: 50%; width: 50px; height: 50px;">
-            <h1 class="title">CyberEYE</h1>
+    <aside class="sidebar">
+        <button class="new-chat-btn">
+            <span class="material-symbols-rounded">add</span>
+            New Chat
+        </button>
+        <div class="sidebar-header">
+            <h2>Chat History</h2>
         </div>
-        <p class="subtitle">How can I help you today?</p>
-        <ul class="suggestion-list">
-            <li class="suggestion">
-                <h4 class="text">What is the penalty for cyber terrorism?</h4>
-                <span class="icon material-symbols-rounded">gavel</span>
-            </li>
-            <li class="suggestion">
-                <h4 class="text">Explain data breach under the IT Act.</h4>
-                <span class="icon material-symbols-rounded">database</span>
-            </li>
-            <li class="suggestion">
-                <h4 class="text">What are the duties of a subscriber?</h4>
-                <span class="icon material-symbols-rounded">rule</span>
-            </li>
-            <li class="suggestion">
-                <h4 class="text">Summarize Section 66A.</h4>
-                <span class="icon material-symbols-rounded">summarize</span>
-            </li>
-        </ul>
-    </header>
-    <div class="chat-list"></div>
-    <div class="typing-area">
-        <form class="typing-form">
-            <div class="input-wrapper">
-                <input type="text" placeholder="Enter a prompt here" class="typing-input" required />
-                <button id="send-message-button" class="icon material-symbols-rounded">send</button>
+        <ul class="history-list">
+            </ul>
+        <div class="sidebar-footer">
+            <div id="theme-toggle-button">
+                 <span class="material-symbols-rounded icon">light_mode</span>
+                 <span class="text">Light Mode</span>
             </div>
-            <div class="action-buttons">
-                <span id="theme-toggle-button" class="icon material-symbols-rounded">light_mode</span>
-                <span id="delete-chat-button" class="icon material-symbols-rounded">delete</span>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="top-bar">
+            <span id="hamburger-button" class="material-symbols-rounded">menu</span>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                 <img src="https://i.ibb.co/PZqNpN2W/logo.png" alt="Company Logo" style="border-radius: 50%; width: 40px; height: 40px;">
+                 <h1 style="font-size: 1.5rem; color: var(--text-color);">CyberEYE</h1>
             </div>
-        </form>
-        <p class="disclaimer-text">
-            CyberEYE is always improving, but it can make mistakes — please verify important info.
-        </p>
+        </div>
+        <header class="header">
+            <p class="subtitle">How can I help you today?</p>
+            <ul class="suggestion-list">
+                <li class="suggestion">
+                    <h4 class="text">What is the penalty for cyber terrorism?</h4>
+                    <span class="icon material-symbols-rounded">gavel</span>
+                </li>
+                <li class="suggestion">
+                    <h4 class="text">Explain data breach under the IT Act.</h4>
+                    <span class="icon material-symbols-rounded">database</span>
+                </li>
+                <li class="suggestion">
+                    <h4 class="text">What are the duties of a subscriber?</h4>
+                    <span class="icon material-symbols-rounded">rule</span>
+                </li>
+                <li class="suggestion">
+                    <h4 class="text">Summarize Section 66A.</h4>
+                    <span class="icon material-symbols-rounded">summarize</span>
+                </li>
+            </ul>
+        </header>
+        <div class="chat-list"></div>
+        <div class="typing-area">
+            <form class="typing-form">
+                <div class="input-wrapper">
+                    <input type="text" placeholder="Enter a prompt here" class="typing-input" required />
+                    <button id="send-message-button" class="icon material-symbols-rounded">send</button>
+                </div>
+                <div class="action-buttons">
+                    </div>
+            </form>
+            <p class="disclaimer-text">
+                CyberEYE is always improving, but it can make mistakes — please verify important info.
+            </p>
+        </div>
     </div>
 
     <script>
@@ -380,9 +552,17 @@
         const chatContainer = document.querySelector(".chat-list");
         const suggestions = document.querySelectorAll(".suggestion");
         const toggleThemeButton = document.querySelector("#theme-toggle-button");
-        const deleteChatButton = document.querySelector("#delete-chat-button");
+        
+        // Sidebar Selectors
+        const hamburgerButton = document.querySelector("#hamburger-button");
+        const sidebar = document.querySelector(".sidebar");
+        const newChatButton = document.querySelector(".new-chat-btn");
+        const historyList = document.querySelector(".history-list");
+        const mainContent = document.querySelector(".main-content");
+        const typingArea = document.querySelector(".typing-area");
 
         const API_URL = "http://127.0.0.1:8000/api/chat/";
+        const HISTORY_API_URL = "http://127.0.0.1:8000/api/history/";
         const BOT_AVATAR_URL = "https://i.ibb.co/PZqNpN2W/logo.png";
         
         let isResponseGenerating = false;
@@ -390,7 +570,10 @@
         const loadThemeFromLocalstorage = () => {
             const isLightMode = localStorage.getItem("themeColor") === "light_mode";
             document.body.classList.toggle("light_mode", isLightMode);
-            toggleThemeButton.innerText = isLightMode ? "dark_mode" : "light_mode";
+            const themeIcon = toggleThemeButton.querySelector(".icon");
+            const themeText = toggleThemeButton.querySelector(".text");
+            themeIcon.innerText = isLightMode ? "dark_mode" : "light_mode";
+            themeText.innerText = isLightMode ? "Dark Mode" : "Light Mode";
         };
 
         const createMessageElement = (content, ...classes) => {
@@ -402,27 +585,20 @@
 
         const parseAdvancedMarkdown = (text) => {
             let html = text;
-
-            // Handle tables
             const tableRegex = /^\|(.+)\|\s*\n\|( *:?-+:? *\|)+\s*\n((\|.+\|\s*\n?)*)/gm;
             html = html.replace(tableRegex, (match, header, separator, body) => {
                 let tableHtml = '<table>';
                 const headerCells = header.split('|').slice(1, -1).map(h => h.trim());
                 tableHtml += '<thead><tr>';
-                headerCells.forEach(cell => {
-                    tableHtml += `<th>${cell}</th>`;
-                });
+                headerCells.forEach(cell => { tableHtml += `<th>${cell}</th>`; });
                 tableHtml += '</tr></thead>';
-
                 tableHtml += '<tbody>';
                 const bodyRows = body.trim().split('\n');
                 bodyRows.forEach(rowStr => {
                     if (rowStr.trim()) {
                         const rowCells = rowStr.split('|').slice(1, -1).map(c => c.trim());
                         tableHtml += '<tr>';
-                        rowCells.forEach(cell => {
-                            tableHtml += `<td>${cell}</td>`;
-                        });
+                        rowCells.forEach(cell => { tableHtml += `<td>${cell}</td>`; });
                         tableHtml += '</tr>';
                     }
                 });
@@ -441,37 +617,27 @@
             html = html.replace(/(<li>.*<\/li>)(?!<\/ol>)/gs, '<ul>$1</ul>');
             html = html.replace(/<\/ol>\s*<ol>/g, '');
             html = html.replace(/<\/ul>\s*<ul>/g, '');
-
-            return html.trim(); // Return without replacing \n with <br> for streaming
+            return html.trim();
         };
 
-        // ===================================================================================
-        // ============================ START OF STREAMING EFFECT ============================
-        // ===================================================================================
         const showStreamingEffect = (text, textElement, incomingMessageDiv) => {
             const lines = text.split('\n');
             let lineIndex = 0;
-            
             const intervalId = setInterval(() => {
                 if (lineIndex < lines.length) {
                     const line = lines[lineIndex];
-                    // Don't parse markdown here, just append the text line
                     textElement.innerHTML += line + '<br>';
                     chatContainer.scrollTop = chatContainer.scrollHeight;
                     lineIndex++;
                 } else {
                     clearInterval(intervalId);
-                    // Now that all text is present, parse the whole block for markdown
                     textElement.innerHTML = parseAdvancedMarkdown(text).replace(/\n/g, '<br>');
                     chatContainer.scrollTop = chatContainer.scrollHeight;
                     isResponseGenerating = false;
                     incomingMessageDiv.querySelector(".icon").classList.remove("hide");
                 }
-            }, 150); // Adjust delay for typing speed
+            }, 150);
         };
-        // ===================================================================================
-        // ============================= END OF STREAMING EFFECT =============================
-        // ===================================================================================
 
         const getApiResponse = async (userMessage, incomingMessageDiv) => {
             const textElement = incomingMessageDiv.querySelector(".text");
@@ -481,16 +647,13 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ question: userMessage }),
                 });
-
                 if (!response.ok) {
                     const errorText = await response.text();
                     throw new Error(`Server responded with status ${response.status}: ${errorText}`);
                 }
-
                 const data = await response.json();
                 incomingMessageDiv.classList.remove("loading");
                 showStreamingEffect(data.answer, textElement, incomingMessageDiv);
-
             } catch (error) {
                 console.error("API call failed:", error);
                 incomingMessageDiv.classList.remove("loading");
@@ -511,7 +674,6 @@
                             </div>
                         </div>
                         <span onClick="copyMessage(this)" class="icon material-symbols-rounded">content_copy</span>`;
-
             const incomingMessageDiv = createMessageElement(html, "incoming", "loading");
             chatContainer.appendChild(incomingMessageDiv);
             chatContainer.scrollTo(0, chatContainer.scrollHeight);
@@ -528,37 +690,87 @@
         const handleOutgoingChat = (userMessage) => {
             if (!userMessage || isResponseGenerating) return;
             isResponseGenerating = true;
-
             const userAvatar = "https://cdn-icons-png.flaticon.com/512/5951/5951752.png";
             const html = `<div class="message-content">
                             <img class="avatar" src="${userAvatar}" alt="User avatar">
                             <p class="text"></p>
                           </div>`;
-
             const outgoingMessageDiv = createMessageElement(html, "outgoing");
             outgoingMessageDiv.querySelector(".text").innerText = userMessage;
             chatContainer.appendChild(outgoingMessageDiv);
-
             document.body.classList.add("hide-header");
             chatContainer.scrollTo(0, chatContainer.scrollHeight);
-            
             showLoadingAnimation(userMessage);
         };
+
+        // ============================ START: NEW AND MODIFIED FUNCTIONS ============================
+
+        const displayHistoryChat = (historyItem) => {
+            chatContainer.innerHTML = ""; // Clear the chat window
+            document.body.classList.add("hide-header"); // Hide the initial welcome screen
+
+            // Create and display the user's question from history
+            const userAvatar = "https://cdn-icons-png.flaticon.com/512/5951/5951752.png";
+            const outgoingHtml = `<div class="message-content">
+                                    <img class="avatar" src="${userAvatar}" alt="User avatar">
+                                    <p class="text">${historyItem.question}</p>
+                                  </div>`;
+            const outgoingMessageDiv = createMessageElement(outgoingHtml, "outgoing");
+            chatContainer.appendChild(outgoingMessageDiv);
+
+            // Create and display the bot's answer from history
+            const parsedAnswer = parseAdvancedMarkdown(historyItem.answer);
+            const incomingHtml = `<div class="message-content">
+                                    <img class="avatar" src="${BOT_AVATAR_URL}" alt="Bot avatar">
+                                    <div class="text">${parsedAnswer}</div>
+                                </div>
+                                <span onClick="copyMessage(this)" class="icon material-symbols-rounded">content_copy</span>`;
+            const incomingMessageDiv = createMessageElement(incomingHtml, "incoming");
+            chatContainer.appendChild(incomingMessageDiv);
+
+            chatContainer.scrollTop = chatContainer.scrollHeight; // Scroll to the bottom
+        };
+
+        const fetchChatHistory = async () => {
+            try {
+                const response = await fetch(HISTORY_API_URL);
+                if (!response.ok) throw new Error(`Failed to fetch history: ${response.status}`);
+                const historyData = await response.json();
+                historyList.innerHTML = "";
+                
+                if (Array.isArray(historyData)) {
+                    historyData.forEach(item => {
+                        const questionText = item.question;
+                        if (questionText) {
+                            const li = document.createElement("li");
+                            li.classList.add("history-item");
+                            li.textContent = questionText;
+                            li.addEventListener("click", () => {
+                                // **MODIFIED**: Call the new display function instead of starting a new chat
+                                displayHistoryChat(item);
+                                sidebar.classList.remove("show");
+                                mainContent.classList.remove("sidebar-open");
+                                typingArea.classList.remove("sidebar-open");
+                            });
+                            historyList.appendChild(li);
+                        }
+                    });
+                } else {
+                    console.error("History data is not an array:", historyData);
+                }
+            } catch (error) {
+                console.error("Could not fetch or process chat history:", error);
+                historyList.innerHTML = `<li class="history-item" style="color: #e55865;">Failed to load history.</li>`;
+            }
+        };
+
+        // ============================ END: NEW AND MODIFIED FUNCTIONS ============================
 
         toggleThemeButton.addEventListener("click", () => {
             const isLightMode = document.body.classList.toggle("light_mode");
             localStorage.setItem("themeColor", isLightMode ? "light_mode" : "dark_mode");
-            toggleThemeButton.innerText = isLightMode ? "dark_mode" : "light_mode";
+            loadThemeFromLocalstorage();
         });
-
-        if (deleteChatButton) {
-            deleteChatButton.addEventListener("click", () => {
-                if (confirm("Are you sure you want to delete all chats?")) {
-                    chatContainer.innerHTML = "";
-                    document.body.classList.remove("hide-header");
-                }
-            });
-        }
 
         suggestions.forEach(suggestion => {
             suggestion.addEventListener("click", () => {
@@ -574,6 +786,23 @@
             const userMessage = typingForm.querySelector(".typing-input").value.trim();
             handleOutgoingChat(userMessage);
             typingForm.reset();
+        });
+        
+        hamburgerButton.addEventListener("click", () => {
+            sidebar.classList.toggle("show");
+            mainContent.classList.toggle("sidebar-open");
+            typingArea.classList.toggle("sidebar-open");
+            if (sidebar.classList.contains("show")) {
+                fetchChatHistory();
+            }
+        });
+        
+        newChatButton.addEventListener("click", () => {
+            chatContainer.innerHTML = "";
+            document.body.classList.remove("hide-header");
+            sidebar.classList.remove("show");
+            mainContent.classList.remove("sidebar-open");
+            typingArea.classList.remove("sidebar-open");
         });
 
         loadThemeFromLocalstorage();
