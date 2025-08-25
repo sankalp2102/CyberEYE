@@ -2,8 +2,8 @@ import os
 import pdfplumber
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-PROCESSED_DIR = os.path.join(DATA_DIR, "processed")
+DATA_DIR = os.path.join(BASE_DIR, "data", "IT_ACT")
+PROCESSED_DIR = os.path.join(BASE_DIR, "data", "processed")
 
 def extract_text_from_pdf(file_path: str, save_path: str = None) -> str:
     """
@@ -42,4 +42,4 @@ if __name__ == "__main__":
 
             extracted_text = extract_text_from_pdf(pdf_path, txt_path)
             print(f"Extracted text from '{file_name}' → saved as '{txt_file_name}'")
-            print(extracted_text[:500])  # preview first 500 chars
+            # print(extracted_text[:500])  # preview first 500 chars

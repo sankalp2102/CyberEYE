@@ -44,7 +44,7 @@ if __name__ == "__main__":
     BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     chunks_dir = os.path.join(BASE_DIR, "data", "chunks")
 
-    CONNECTION_STRING = "postgresql://cybereye_user:3BGqXDe77heXUuyJwHTo5SfTeKGHNqF7@dpg-d2k4jl3uibrs73effuig-a.singapore-postgres.render.com/cybereye"
+    CONNECTION_STRING = "postgresql://it_act_data_user:mcTsrJ15sh0ggdwdAPqQF1rAecvvOzpF@dpg-d2mb5la4d50c73als4gg-a.singapore-postgres.render.com/it_act_data"
     COLLECTION_NAME = "it_act_2000"
 
     build_pgvector_store(chunks_dir, CONNECTION_STRING, COLLECTION_NAME)
